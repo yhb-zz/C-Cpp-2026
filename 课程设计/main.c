@@ -6,9 +6,17 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include "game_administrator.h"
 #include "interface.h"
 #include "machine/search.h"
+
+extern int table[31][31];
+extern double eval_time;
+extern double gen_time;
+int table[31][31];
+double eval_time = 0;
+double gen_time = 0;
 
 int main(void) {
 
@@ -25,6 +33,10 @@ int main(void) {
             board[i][j] = 0;
         }
     }
+    FILE *fp = fopen("machine/table.dat", "rb");
+    int (*table)[31] = malloc(sizeof(int) * 31 * 31);
+    fread(table, sizeof(int) * 31, 31, fp);
+    fclose(fp);
 
     // 游戏运行
     int x = 0;
@@ -32,6 +44,7 @@ int main(void) {
     int user_x, user_y;
     int *machine_place;
     int game_result = 0;
+    time_t start, end;
     while ( ! check_game_over(board, step)) {
 
         system("cls");
@@ -39,6 +52,11 @@ int main(void) {
             user_x = x + 1;
             user_y = y + 1;
             printf("The position for placing the piece is %d %d.\n", user_x, user_y);
+            if ((player == 1 && step % 2 == 0) || (player == 2 && step % 2 != 0)) {
+                printf("Machine thinking time %.3f\n", (double)(end - start) / CLOCKS_PER_SEC);
+                printf("Evaluate time is %.3f.\n", eval_time);
+                printf("Generation time is %.3f.\n", gen_time);
+            }
         }
         print_board(board);
 
@@ -51,7 +69,9 @@ int main(void) {
             y = user_y - 1;
         } else {
             printf("Machine thinking...\n");
+            start = clock();
             machine_place = machine(board, player == 1 ? 2 : 1, step);
+            end = clock();
             x = machine_place[0];
             y = machine_place[1];
             free(machine_place);
