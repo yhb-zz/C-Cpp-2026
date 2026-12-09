@@ -11,13 +11,6 @@
 #include "interface.h"
 #include "machine/search.h"
 
-extern int table[31][31];
-extern double eval_time;
-extern double gen_time;
-int table[31][31];
-double eval_time = 0;
-double gen_time = 0;
-
 int main(void) {
 
     // 获取先后手信息
@@ -54,8 +47,6 @@ int main(void) {
             printf("The position for placing the piece is %d %d.\n", user_x, user_y);
             if ((player == 1 && step % 2 == 0) || (player == 2 && step % 2 != 0)) {
                 printf("Machine thinking time %.3f\n", (double)(end - start) / CLOCKS_PER_SEC);
-                printf("Evaluate time is %.3f.\n", eval_time);
-                printf("Generation time is %.3f.\n", gen_time);
             }
         }
         print_board(board);

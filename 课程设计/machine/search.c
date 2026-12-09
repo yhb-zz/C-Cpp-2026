@@ -1,22 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include "search.h"
-#include "node_generation.h"
+#include "generation.h"
 #include "linked_list.h"
 #include "evaluate.h"
 #include "../game_administrator.h"
 
-extern double eval_time;
-extern double gen_time;
-
-int search(int board[15][15], int depth, int color, int step, int alpha_or_beta, _Bool is_first_node);
+int search(int board[15][15], int depth, int color, int step, int x, int y, \
+    int alpha_or_beta, _Bool is_first_node, const PointsRecord * points_record);
 
 int * machine(int board[15][15], int color, int step) {
-    time_t start, end;
-    eval_time = 0;
-    gen_time = 0;
-
     if (step == 0) {
         int * pos = malloc(sizeof(int) * 2);
         pos[0] = 7;
@@ -24,12 +17,9 @@ int * machine(int board[15][15], int color, int step) {
         return pos;
     }
 
-    start = clock();
-    struct Node * head = node_generation(board);
-    end = clock();
-    gen_time += (double)(end - start) / CLOCKS_PER_SEC;
-
-    struct Node * node_ptr = head;
+    PointsRecord points_record;
+    Node * head = gen_init(board, &points_record, color);
+    Node * node_ptr = head;
     if (node_ptr == NULL) {
         perror("node_ptr == NULL");
     }
@@ -38,8 +28,8 @@ int * machine(int board[15][15], int color, int step) {
     _Bool is_first_loop = 1;
     while (node_ptr != NULL) {
         board[node_ptr->x][node_ptr->y] = color;
-        node_ptr->score = search(board, 1, color == 1 ? 2 : 1, step + 1,\
-            color == 1 ? max : min, is_first_loop);
+        node_ptr->score = search(board, 1, color == 1 ? 2 : 1, step + 1, node_ptr->x, node_ptr->y, \
+            color == 1 ? max : min, is_first_loop, &points_record);
         board[node_ptr->x][node_ptr->y] = 0;
 
         if (is_first_loop) {
@@ -58,26 +48,20 @@ int * machine(int board[15][15], int color, int step) {
     return pos_find(head, color == 1);
 }
 
-int search(int board[15][15], int depth, int color, int step, int alpha_or_beta, _Bool is_first_node) {
-    time_t start, end;
-
+int search(int board[15][15], int depth, int color, int step, int x, int y, \
+    int alpha_or_beta, _Bool is_first_node, const PointsRecord * points_record) {
     int game_over = check_game_over(board, step);
     if (game_over) {
         return evaluate(board);
     }
 
     if (depth == DEPTH) {
-        start = clock();
-        int eval_score = evaluate(board);
-        end = clock();
-        eval_time += (double)(end - start) / CLOCKS_PER_SEC;
-        return eval_score;
+        return evaluate(board);
     }
-    start = clock();
-    struct Node * head = node_generation(board);
-    end = clock();
-    gen_time += (double)(end - start) / CLOCKS_PER_SEC;
-    struct Node * node_ptr = head;
+
+    PointsRecord new_points_record = * points_record;
+    Node * head = gen_fresh(board, &new_points_record, color, x, y);
+    Node * node_ptr = head;
     if (node_ptr == NULL) {
         perror("node_ptr == NULL");
     }
@@ -86,8 +70,8 @@ int search(int board[15][15], int depth, int color, int step, int alpha_or_beta,
     _Bool is_first_loop = 1;
     while (node_ptr != NULL) {
         board[node_ptr->x][node_ptr->y] = color;
-        node_ptr->score = search(board, depth + 1, color == 1 ? 2 : 1, step + 1,\
-            color == 1 ? max : min, is_first_loop);
+        node_ptr->score = search(board, depth + 1, color == 1 ? 2 : 1, step + 1, node_ptr->x, node_ptr->y, \
+            color == 1 ? max : min, is_first_loop, &new_points_record);
         board[node_ptr->x][node_ptr->y] = 0;
 
         if (!is_first_node) {

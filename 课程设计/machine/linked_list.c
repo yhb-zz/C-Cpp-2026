@@ -3,9 +3,9 @@
 #include "linked_list.h"
 
 // 链表节点生成: last 可以为 NULL, 也可以为任意节点. 会在链表后面新增节点, 并返回该节点
-struct Node *new_node(int x, int y, struct Node * last) {
+Node * new_node(int x, int y, Node * last) {
     if (last == NULL) {
-        struct Node *head = malloc(sizeof(struct Node));
+        Node *head = malloc(sizeof(Node));
         if (head == NULL) {
             perror("machine/linked_list.c: malloc error1");
         }
@@ -17,11 +17,11 @@ struct Node *new_node(int x, int y, struct Node * last) {
         return head;
     }
 
-    struct Node *node_ptr = last;
+    Node *node_ptr = last;
     while (node_ptr->next != NULL) {
         node_ptr = node_ptr->next;
     }
-    node_ptr->next = malloc(sizeof(struct Node));
+    node_ptr->next = malloc(sizeof(Node));
     if (node_ptr->next == NULL) {
         perror("machine/linked_list.c: malloc error2");
     }
@@ -35,11 +35,11 @@ struct Node *new_node(int x, int y, struct Node * last) {
     return node_ptr;
 }
 
-void free_linked_list(struct Node *head) {
+void free_linked_list(Node *head) {
     if (head == NULL) {
         return;
     }
-    struct Node *node_ptr1, *node_ptr2;
+    Node *node_ptr1, *node_ptr2;
     node_ptr1 = head;
     while (node_ptr1->next != NULL) {
         node_ptr2 = node_ptr1->next;
@@ -50,9 +50,9 @@ void free_linked_list(struct Node *head) {
 }
 
 // 按照 pre_score 由大到小的顺序插入, 如果 head 为 NULL 则创建新链表, 返回值为链表的 head
-struct Node * sort_insert(struct Node *head, int x, int y, int pre_score) {
+Node * sort_insert(Node *head, int x, int y, int pre_score) {
     if (head == NULL) {
-        struct Node *new_head = malloc(sizeof(struct Node));
+        Node *new_head = malloc(sizeof(Node));
         if (new_head == NULL) {
             perror("machine/linked_list.c: malloc error3");
         }
@@ -64,11 +64,11 @@ struct Node * sort_insert(struct Node *head, int x, int y, int pre_score) {
         return new_head;
     }
 
-    struct Node *node_ptr = head, *last = NULL;
+    Node *node_ptr = head, *last = NULL;
     while (node_ptr != NULL) {
         if (node_ptr->pre_score <= pre_score) {
             if (last != NULL) {
-                struct Node * insert = malloc(sizeof(struct Node));
+                Node * insert = malloc(sizeof(Node));
                 if (insert == NULL) {
                     perror("machine/linked_list.c: malloc error4");
                 }
@@ -80,7 +80,7 @@ struct Node * sort_insert(struct Node *head, int x, int y, int pre_score) {
                 last->next = insert;
                 return head;
             } else {
-                struct Node * new_head = malloc(sizeof(struct Node));
+                Node * new_head = malloc(sizeof(Node));
                 if (new_head == NULL) {
                     perror("machine/linked_list.c: malloc error5");
                 }
@@ -95,7 +95,7 @@ struct Node * sort_insert(struct Node *head, int x, int y, int pre_score) {
         last = node_ptr;
         node_ptr = node_ptr->next;
     }
-    struct Node * end_node = malloc(sizeof(struct Node));
+    Node * end_node = malloc(sizeof(Node));
     if (end_node == NULL) {
         perror("machine/linked_list.c: malloc error6");
     }
@@ -108,11 +108,11 @@ struct Node * sort_insert(struct Node *head, int x, int y, int pre_score) {
     return head;
 }
 
-int score_find(struct Node * head, _Bool is_max) {
+int score_find(Node * head, _Bool is_max) {
     if (head == NULL) {
         perror("head == NULL");
     }
-    struct Node * node_ptr = head;
+    Node * node_ptr = head;
     int max = node_ptr->score;
     int min = node_ptr->score;
 
@@ -132,11 +132,11 @@ int score_find(struct Node * head, _Bool is_max) {
     return is_max ? max : min;
 }
 
-int * pos_find(struct Node * head, _Bool is_max) {
+int * pos_find(Node * head, _Bool is_max) {
     if (head == NULL) {
         perror("head == NULL");
     }
-    struct Node * node_ptr = head;
+    Node * node_ptr = head;
     int max = node_ptr->score;
     int min = node_ptr->score;
     int x = node_ptr->x;

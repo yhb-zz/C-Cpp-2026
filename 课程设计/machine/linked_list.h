@@ -6,14 +6,16 @@ struct Node {
     struct Node *next;
 };
 
-struct Node *new_node(int x, int y, struct Node * last);
+typedef struct Node Node;
 
-void free_linked_list(struct Node *head);
+Node *new_node(int x, int y, Node * last);
 
-int score_find(struct Node * head, _Bool is_max);
+void free_linked_list(Node *head);
 
-int * pos_find(struct Node * head, _Bool is_max);
+int score_find(Node * head, _Bool is_max);
 
-struct Node * sort_insert(struct Node *head, int x, int y, int pre_score);
+int * pos_find(Node * head, _Bool is_max);
+
+Node * sort_insert(Node *head, int x, int y, int pre_score);
 
 #endif // LINKED_LIST_H
