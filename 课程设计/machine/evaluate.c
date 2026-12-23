@@ -7,19 +7,13 @@
  * 活二/冲三: 10
  * 活一/冲二: 1
  */
+#include <stdint.h>
 #include "evaluate.h"
 
 int settle(int color, int length, int block) {
 
-    if (length >= 5) {
-        if (block == 2) {
-            return color == 1 ? 10000 : -10000;
-        } else if (block == 1) {
-            return color == 1 ? 15000 : -15000;
-        } else if (block == 0) {
-            return color == 1 ? 20000 : -20000;
-        }
-    }
+    if (length >= 5) return color == 1 ? 10000 : -10000;
+
     switch (block) {
         case 1:
             switch(length) {
@@ -59,7 +53,7 @@ int settle(int color, int length, int block) {
     }
 }
 
-void judge(_Bool is_edge,int new_color, int * color, int * length, int * block, int * score) {
+void judge(_Bool is_edge,int new_color, int * color, int * length, int * block, int16_t * score) {
 
     switch (*color) {
         case 0:
@@ -121,12 +115,12 @@ void judge(_Bool is_edge,int new_color, int * color, int * length, int * block, 
     }
 }
 
-int evaluate(int board[15][15]) {
+int16_t evaluate(int board[15][15]) {
     int i, j;
     int color = 0;
     int length = 0;
     int block = 0;
-    int score = 0;
+    int16_t score = 0;
     int debug;
 
     for (i = 0; i < 15; i++) {

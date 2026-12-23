@@ -164,7 +164,7 @@ State line_eval(int board[15][15], int x, int y, const int dir[2][2]) {
     SixTuple six_tuple;
     six_tuple.black = 0;
     six_tuple.white = 0;
-    if (board[x_pos][y_pos] == 0) six_tuple.left_edge_empty = 1;
+    six_tuple.left_edge_empty = board[x_pos][y_pos] == 0 && (x_pos != x || y_pos != y) ? 1 : 0;
     for (int i = 0; i < 6; i++) {
         if (x_end > 14 || x_end < 0 || y_end > 14 || y_end < 0) return state;
         if (board[x_end][y_end] == 1) {
@@ -178,7 +178,10 @@ State line_eval(int board[15][15], int x, int y, const int dir[2][2]) {
         else {
             six_tuple.right_edge_empty = 1;
         }
-        if (i == 5) break;
+        if (i == 5) {
+            if (x_end == x && y_end == y) six_tuple.right_edge_empty = 0;
+            break;
+        }
         x_end += dir[1][0];
         y_end += dir[1][1];
     }
@@ -204,8 +207,8 @@ State line_eval(int board[15][15], int x, int y, const int dir[2][2]) {
         else if (board[x_pos][y_pos] == 2) six_tuple.white--;
         x_pos += dir[1][0];
         y_pos += dir[1][1];
-        if (board[x_pos][y_pos] == 0) six_tuple.left_edge_empty = 1;
-        else six_tuple.left_edge_empty = 0;
+        six_tuple.left_edge_empty = board[x_pos][y_pos] == 0 ? 1 : 0;
+        if (x_pos == x && y_pos == y) six_tuple.left_edge_empty = 0;
     }
 
     return state;

@@ -1,8 +1,11 @@
 #ifndef LINKED_LIST_H
 #define LINKED_LIST_H
 
+#include <stdint.h>
+
 struct Node {
-    int x, y, pre_score, score;
+    int x, y, pre_score;
+    int16_t score;
     struct Node *next;
 };
 
